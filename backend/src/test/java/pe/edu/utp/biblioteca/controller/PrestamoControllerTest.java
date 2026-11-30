@@ -104,13 +104,16 @@ class PrestamoControllerTest {
         String body = mockMvc.perform(post("/api/libros")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                    {
-                      "titulo": "Cien años de soledad",
-                      "autorId": %d,
-                      "categoria": "Novela",
-                      "anio": 1967,
-                      "estado": "Disponible"
-                    }
+             
+                {
+                    "titulo": "Cien años de soledad",
+                    "autorId": %d,
+                    "categoria": "Novela",
+                    "anio": 1967,
+                    "estado": "Disponible",
+                    "stockTotal": 1
+                }
+
                     """.formatted(autorId)))
                 .andExpect(status().isCreated())
                 .andReturn()

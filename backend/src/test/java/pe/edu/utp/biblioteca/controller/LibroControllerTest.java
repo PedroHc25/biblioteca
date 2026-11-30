@@ -75,7 +75,8 @@ public class LibroControllerTest {
                       "autorId": %d,
                       "categoria": "%s",
                       "anio": %d,
-                      "estado": "%s"
+                      "estado": "%s",
+                      "stockTotal": 1
                     }
                     """.formatted(titulo, ultimoAutorId, categoria, anio, estado)))
                 .andExpect(status().isCreated())
@@ -99,7 +100,8 @@ public class LibroControllerTest {
                       "autorId": %d,
                       "categoria": "Novela",
                       "anio": 1967,
-                      "estado": "Disponible"
+                      "estado": "Disponible",
+                      "stockTotal": 1
                     }
                     """.formatted(autorId)))
                 .andExpect(status().isCreated())
@@ -108,7 +110,9 @@ public class LibroControllerTest {
                 .andExpect(jsonPath("$.autor.nombreCompleto").value("Gabriel García Márquez"))
                 .andExpect(jsonPath("$.categoria").value("Novela"))
                 .andExpect(jsonPath("$.anio").value(1967))
-                .andExpect(jsonPath("$.estado").value("Disponible"));
+                .andExpect(jsonPath("$.estado").value("Disponible"))
+                .andExpect(jsonPath("$.stockTotal").value(1))
+                .andExpect(jsonPath("$.stockDisponible").value(1));
     }
 
     @Test
@@ -124,7 +128,8 @@ public class LibroControllerTest {
                       "autorId": %d,
                       "categoria": "Novela",
                       "anio": "ABC",
-                      "estado": "Disponible"
+                      "estado": "Disponible",
+                      "stockTotal": 1
                     }
                     """.formatted(autorId)))
                 .andExpect(status().isBadRequest());
@@ -174,7 +179,9 @@ public class LibroControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.titulo")
                         .value("Cien años de soledad (nueva edición)"))
-                .andExpect(jsonPath("$.estado").value("Prestado"));
+                .andExpect(jsonPath("$.estado").value("Prestado"))
+                .andExpect(jsonPath("$.stockTotal").value(1))
+                .andExpect(jsonPath("$.stockDisponible").value(1));
     }
 
     @Test
