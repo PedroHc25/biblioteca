@@ -155,18 +155,15 @@ export class PrestamoForm implements OnInit {
       next: (data) => {
         this.usuarios = data.usuarios;
 
-        // En un préstamo nuevo solo se muestran
-        // libros disponibles.
         this.libros = data.libros.filter(
           (libro) =>
-            libro.estado === 'Disponible'
+            (libro.stockDisponible > 0)
             || libro.id === data.prestamo?.libroId
         );
 
         if (data.prestamo) {
           this.form.patchValue(data.prestamo);
 
-          // Usuario y libro no se cambian al editar.
           this.form.controls.usuarioId.disable();
           this.form.controls.libroId.disable();
         }

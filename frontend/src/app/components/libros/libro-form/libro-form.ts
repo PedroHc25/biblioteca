@@ -1,3 +1,4 @@
+
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import {
@@ -92,7 +93,17 @@ export class LibroForm implements OnInit {
     estado: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required]
-    })
+    }),
+
+    stockTotal: new FormControl<number | null>(
+      1,
+      {
+        validators: [
+          Validators.required,
+          Validators.min(1)
+        ]
+      }
+    )
   });
 
   ngOnInit(): void {
@@ -133,8 +144,11 @@ export class LibroForm implements OnInit {
             autorId: data.libro.autor.id,
             categoria: data.libro.categoria,
             anio: data.libro.anio,
-            estado: data.libro.estado
+            estado: data.libro.estado,
+            stockTotal: data.libro.stockTotal
           });
+
+          this.form.controls.stockTotal.disable();
         }
 
         this.cargando = false;

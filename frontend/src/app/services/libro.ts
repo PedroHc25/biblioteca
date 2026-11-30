@@ -1,3 +1,4 @@
+
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -11,6 +12,8 @@ export interface Libro {
   categoria: string;
   anio: number;
   estado: string;
+  stockTotal: number;
+  stockDisponible: number;
 }
 
 export interface LibroRequest {
@@ -19,6 +22,11 @@ export interface LibroRequest {
   categoria: string;
   anio: number;
   estado: string;
+  stockTotal: number;
+}
+
+export interface IngresoEjemplaresRequest {
+  cantidad: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -51,6 +59,16 @@ export class LibroService {
     return this.http.put<Libro>(
       `${this.apiUrl}/${id}`,
       libro
+    );
+  }
+
+  ingresarEjemplares(
+    id: number,
+    datos: IngresoEjemplaresRequest
+  ): Observable<Libro> {
+    return this.http.post<Libro>(
+      `${this.apiUrl}/${id}/ingreso-ejemplares`,
+      datos
     );
   }
 }

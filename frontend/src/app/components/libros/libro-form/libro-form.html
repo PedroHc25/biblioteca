@@ -1,3 +1,4 @@
+
 <main class="container py-4" style="max-width: 720px">
   <a
     routerLink="/libros"
@@ -147,7 +148,7 @@
           </div>
         </div>
 
-        <div class="mb-4">
+        <div class="mb-3">
           <label for="estado" class="form-label">
             Estado
           </label>
@@ -182,6 +183,39 @@
             class="text-danger small mt-1"
           >
             Selecciona un estado.
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="stockTotal" class="form-label">
+            {{ id ? 'Stock total registrado' : 'Cantidad inicial de ejemplares' }}
+          </label>
+
+          <input
+            id="stockTotal"
+            type="number"
+            class="form-control"
+            formControlName="stockTotal"
+            min="1"
+            step="1"
+          >
+
+          <div
+            *ngIf="
+              form.controls.stockTotal.touched &&
+              form.controls.stockTotal.invalid
+            "
+            class="text-danger small mt-1"
+          >
+            Ingresa una cantidad mayor que cero.
+          </div>
+
+          <div class="form-text" *ngIf="!id">
+            Esta cantidad inicial también será la cantidad disponible.
+          </div>
+
+          <div class="form-text" *ngIf="id">
+            Para aumentar ejemplares utiliza el proceso de ingreso de inventario.
           </div>
         </div>
 

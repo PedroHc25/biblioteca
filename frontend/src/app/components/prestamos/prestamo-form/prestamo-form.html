@@ -82,6 +82,7 @@
             >
               {{ libro.titulo }}
               — {{ libro.autor?.nombreCompleto }}
+              (Disponibles: {{ libro.stockDisponible }})
             </option>
           </select>
 
@@ -95,8 +96,11 @@
             Selecciona un libro.
           </div>
 
-          <div *ngIf="libros.length === 0" class="form-text">
-            No hay libros disponibles para prestar.
+          <div
+            *ngIf="libros.length === 0"
+            class="form-text text-danger"
+          >
+            No hay ejemplares disponibles para prestar.
           </div>
         </div>
 
