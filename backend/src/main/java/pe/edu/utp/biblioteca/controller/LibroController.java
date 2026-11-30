@@ -1,3 +1,4 @@
+
 package pe.edu.utp.biblioteca.controller;
 
 import java.util.List;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import pe.edu.utp.biblioteca.dto.IngresoEjemplaresRequest;
 import pe.edu.utp.biblioteca.dto.LibroRequest;
 import pe.edu.utp.biblioteca.model.Libro;
 import pe.edu.utp.biblioteca.service.LibroService;
@@ -65,5 +67,16 @@ public class LibroController {
                 )
                 .orElseGet(() ->
                         ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/{id}/ingreso-ejemplares")
+    public ResponseEntity<Libro> ingresarEjemplares(
+            @PathVariable Integer id,
+            @RequestBody IngresoEjemplaresRequest datos) {
+
+        Libro libroActualizado =
+                libroService.ingresarEjemplares(id, datos);
+
+        return ResponseEntity.ok(libroActualizado);
     }
 }
