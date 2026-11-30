@@ -1,3 +1,4 @@
+
 package pe.edu.utp.biblioteca.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -40,8 +41,18 @@ public class Libro {
     @Column(nullable = false)
     private String estado;
 
+    
+    @Column(nullable = false)
+    private Integer stockTotal;
+
+    
+    @Column(nullable = false)
+    private Integer stockDisponible;
+
+    
     public Libro() {
     }
+
 
     public Libro(
             Integer id,
@@ -49,7 +60,9 @@ public class Libro {
             Autor autor,
             String categoria,
             Integer anio,
-            String estado) {
+            String estado,
+            Integer stockTotal,
+            Integer stockDisponible) {
 
         this.id = id;
         this.titulo = titulo;
@@ -57,6 +70,8 @@ public class Libro {
         this.categoria = categoria;
         this.anio = anio;
         this.estado = estado;
+        this.stockTotal = stockTotal;
+        this.stockDisponible = stockDisponible;
     }
 
     public Integer getId() {
@@ -105,5 +120,21 @@ public class Libro {
 
     public void setEstado(String estado) {
         this.estado = estado;
+    }
+
+    public Integer getStockTotal() {
+        return stockTotal;
+    }
+
+    public void setStockTotal(Integer stockTotal) {
+        this.stockTotal = stockTotal;
+    }
+
+    public Integer getStockDisponible() {
+        return stockDisponible;
+    }
+
+    public void setStockDisponible(Integer stockDisponible) {
+        this.stockDisponible = stockDisponible;
     }
 }
