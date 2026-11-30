@@ -1,3 +1,4 @@
+
 package pe.edu.utp.biblioteca.service;
 
 import java.time.LocalDate;
@@ -48,17 +49,20 @@ public class PrestamoService {
 
         Libro libro = obtenerLibro(prestamo.getLibroId());
 
-        if (!"Disponible".equalsIgnoreCase(libro.getEstado())) {
+        if (libro.getStockDisponible() == null
+                || libro.getStockDisponible() <= 0) {
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "El libro seleccionado no está disponible."
+                    "No hay ejemplares disponibles para préstamo."
             );
         }
 
         prestamo.setId(null);
         prestamo.setEstado("Pendiente");
 
-        libro.setEstado("Prestado");
+        libro.setStockDisponible(libro.getStockDisponible() - 1);
+
         libroRepository.save(libro);
 
         return prestamoRepository.save(prestamo);
@@ -74,8 +78,6 @@ public class PrestamoService {
 
         validarFechas(datos);
 
-        // No permitimos cambiar el usuario ni el libro
-        // después de crear el préstamo.
         if (!existente.getUsuarioId().equals(datos.getUsuarioId())
                 || !existente.getLibroId().equals(datos.getLibroId())) {
 
@@ -96,24 +98,39 @@ public class PrestamoService {
             );
         }
 
+        if ("Devuelto".equalsIgnoreCase(existente.getEstado())
+                && "Pendiente".equalsIgnoreCase(estado)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "No se puede reactivar un préstamo que ya fue devuelto."
+            );
+        }
+
         existente.setFechaPrestamo(datos.getFechaPrestamo());
         existente.setFechaDevolucion(datos.getFechaDevolucion());
 
-        if ("Devuelto".equalsIgnoreCase(estado)) {
+        if ("Devuelto".equalsIgnoreCase(estado)
+                && "Pendiente".equalsIgnoreCase(existente.getEstado())) {
+
+            Libro libro = obtenerLibro(existente.getLibroId());
+
+            if (libro.getStockDisponible() == null
+                    || libro.getStockTotal() == null
+                    || libro.getStockDisponible() >= libro.getStockTotal()) {
+
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST,
+                        "No se puede incrementar el stock disponible."
+                );
+            }
+
+            libro.setStockDisponible(libro.getStockDisponible() + 1);
+
+            libroRepository.save(libro);
+
             existente.setEstado("Devuelto");
-        } else {
-            existente.setEstado("Pendiente");
         }
-
-        Libro libro = obtenerLibro(existente.getLibroId());
-
-        if ("Devuelto".equalsIgnoreCase(existente.getEstado())) {
-            libro.setEstado("Disponible");
-        } else {
-            libro.setEstado("Prestado");
-        }
-
-        libroRepository.save(libro);
 
         return prestamoRepository.save(existente);
     }
