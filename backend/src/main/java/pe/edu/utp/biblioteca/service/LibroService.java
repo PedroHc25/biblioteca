@@ -1,3 +1,4 @@
+
 package pe.edu.utp.biblioteca.service;
 
 import java.util.List;
@@ -5,8 +6,10 @@ import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import pe.edu.utp.biblioteca.dto.IngresoEjemplaresRequest;
 import pe.edu.utp.biblioteca.dto.LibroRequest;
 import pe.edu.utp.biblioteca.model.Autor;
 import pe.edu.utp.biblioteca.model.Libro;
@@ -36,9 +39,21 @@ public class LibroService {
     }
 
     public Libro guardar(LibroRequest datos) {
+        validarDatos(datos);
+
+        if (datos.stockTotal() == null || datos.stockTotal() <= 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "El stock total debe ser mayor que cero."
+            );
+        }
+
         Libro libro = new Libro();
 
         copiarDatos(datos, libro);
+
+        libro.setStockTotal(datos.stockTotal());
+        libro.setStockDisponible(datos.stockTotal());
 
         return libroRepository.save(libro);
     }
@@ -53,6 +68,47 @@ public class LibroService {
         copiarDatos(datos, existente);
 
         return libroRepository.save(existente);
+    }
+
+    @Transactional
+    public Libro ingresarEjemplares(
+            Integer id,
+            IngresoEjemplaresRequest datos) {
+
+        if (datos == null
+                || datos.cantidad() == null
+                || datos.cantidad() <= 0) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La cantidad de ejemplares debe ser mayor que cero."
+            );
+        }
+
+        Libro libro = libroRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Libro no encontrado."
+                ));
+
+        if (libro.getStockTotal() == null
+                || libro.getStockDisponible() == null) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "El inventario del libro no está inicializado."
+            );
+        }
+
+        libro.setStockTotal(
+                libro.getStockTotal() + datos.cantidad()
+        );
+
+        libro.setStockDisponible(
+                libro.getStockDisponible() + datos.cantidad()
+        );
+
+        return libroRepository.save(libro);
     }
 
     private void copiarDatos(
