@@ -1,3 +1,4 @@
+
 package pe.edu.utp.biblioteca.dto;
 
 public record LibroRequest(
@@ -5,6 +6,7 @@ public record LibroRequest(
         Integer autorId,
         String categoria,
         Integer anio,
-        String estado
+        String estado,
+        Integer stockTotal
 ) {
 }
